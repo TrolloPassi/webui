@@ -159,22 +159,16 @@ export function DashboardView({ dashboardId, section }: DashboardViewProps) {
       </div>
 
       {history.isError && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl bg-destructive-soft p-4 text-sm text-destructive"
-        >
+        <div className="flex items-center gap-2 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
           <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-          {errorMessage(history.error, t('dashboard.failedFetchMetrics', 'Failed to fetch metrics'))}
+          {t('dashboard.metricsUnavailable', 'Metriken sind auf dieser Instanz nicht verfügbar. Für Metriken Prometheus unter /metrics/prometheus aktivieren.')}
         </div>
       )}
 
-      {liveStatus === 'error' && liveError && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl bg-destructive-soft p-4 text-sm text-destructive"
-        >
+      {liveStatus === 'error' && (
+        <div className="flex items-center gap-2 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
           <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-          {liveError}
+          {t('dashboard.liveMetricsUnavailable', 'Live-Metriken sind auf dieser Instanz nicht verfügbar.')}
         </div>
       )}
 

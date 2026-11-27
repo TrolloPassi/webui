@@ -23,7 +23,7 @@ export const SEL_PAGES: readonly PageOverride[] = [
       () => import('@/features/tracing/components/LiveTracingPage'),
       (m) => m.LiveTracingPage,
     ),
-    gate: { permission: 'liveTracing', enterprise: true },
+    gate: { permission: 'liveTracing' },
   },
   {
     match: { object: 'x:Trace' },
