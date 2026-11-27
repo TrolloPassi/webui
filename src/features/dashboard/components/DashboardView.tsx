@@ -16,7 +16,6 @@ import { useDashboardStore } from '../stores/dashboardStore';
 import { useLiveMetricsStore } from '../stores/liveMetricsStore';
 import { useClusterNodes, useHistoryMetrics } from '../queries';
 import { useCanAccess } from '@/hooks/usePermissions';
-import { errorMessage } from '@/lib/jmapErrors';
 import {
   collectHistoryMetricIds,
   collectLiveMetricIds,
@@ -78,7 +77,6 @@ export function DashboardView({ dashboardId, section }: DashboardViewProps) {
   const subscribeLive = useLiveMetricsStore((s) => s.subscribe);
   const unsubscribeLive = useLiveMetricsStore((s) => s.unsubscribe);
   const liveStatus = useLiveMetricsStore((s) => s.status);
-  const liveError = useLiveMetricsStore((s) => s.error);
 
   const dashboards = useMemo<Dashboard[]>(() => schema?.dashboards ?? [], [schema]);
   const dashboard = dashboards.find((d) => d.id === dashboardId);
