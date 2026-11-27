@@ -7,6 +7,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { jmapKeys } from '@/data/keys';
 import { jmapQueryAllAndGet } from '@/services/jmap/client';
+import { apiFetchJson } from '@/services/api';
 import { periodKey, periodWindow } from './helpers';
 import type { ClusterNodeInfo, Metric, MetricId, Period } from './types/metrics';
 
@@ -43,13 +44,36 @@ export async function fetchHistoryMetrics(
 ): Promise<HistoryMetrics> {
   const window = periodWindow(period);
   if (ids.size === 0) return { metrics: [], window };
-  const { list } = await jmapQueryAllAndGet(
-    'x:Metric',
-    { filter: historyMetricsFilter(window, ids, nodeId) },
-    undefined,
-    { signal },
-  );
-  return { metrics: list as unknown as Metric[], window };
+  try {
+    const { list } = await jmapQueryAllAndGet(
+      'x:Metric',
+      { filter: historyMetricsFilter(window, ids, nodeId) },
+      undefined,
+      { signal },
+    );
+    return { metrics: list as unknown as Metric[], window };
+  } catch {
+    // Fallback: read current in-memory snapshot from OSS endpoint
+    return fetchSnapshotMetrics(period, ids, nodeId, signal);
+  }
+}
+
+async function fetchSnapshotMetrics(
+  period: Period,
+  ids: Set<MetricId>,
+  nodeId: number | null,
+  signal?: AbortSignal,
+): Promise<HistoryMetrics> {
+  const window = periodWindow(period);
+  try {
+    const all = await apiFetchJson<Metric[]>('/api/metrics/snapshot', { signal });
+    const filtered = all.filter(
+      (m) => ids.has(m.metric) && (nodeId === null || (m.nodeId ?? 0) === nodeId),
+    );
+    return { metrics: filtered, window };
+  } catch {
+    return { metrics: [], window };
+  }
 }
 
 export function useHistoryMetrics(period: Period, ids: Set<MetricId>, nodeId: number | null = null, enabled = true) {
